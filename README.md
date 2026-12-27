@@ -262,3 +262,8 @@ SB Audio Buff is free to use. Donations are entirely optional.
 
 Enjoying our software? Consider supporting independent development with an optional contribution. Thank you!
 https://paypal.me/ShrimpBrime
+
+## Related tools
+
+- [SB Stability Tracker](https://github.com/ShrimpBrime/Stability-Tracker) — Windows stability diagnostics, hardware telemetry, and frame-time analysis.
+- [SB SSD Temps](https://github.com/ShrimpBrime/SB-SSD-Temps-Releases) — SSD and NVMe temperatures, thermal history, and live read/write activity.
