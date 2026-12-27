@@ -1,6 +1,7 @@
 # SB Audio Buff
 
 **Lightweight Windows Audio Equalizer, Mixer, Diagnostics & Wireless Phone Speaker**
+<img width="1142" height="852" alt="SB_Audio_Buff" src="https://github.com/user-attachments/assets/e6b5d209-aefa-4493-96f0-f77067c80250" />
 
 Developed by ShrimpBrime (SB)
 
