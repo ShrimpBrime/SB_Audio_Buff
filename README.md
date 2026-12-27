@@ -259,3 +259,6 @@ SB Audio Buff is free to use. Donations are entirely optional.
 **Developed by ShrimpBrime (SB)**
 
 *Keep it simple. Keep it lightweight. Buff up your audio.*
+
+Enjoying our software? Consider supporting independent development with an optional contribution. Thank you!
+https://paypal.me/ShrimpBrime
