@@ -1,0 +1,32 @@
+SB AUDIO BUFF — THIRD-PARTY NOTICES
+Version 1.0.0
+December 26, 2026
+
+ShrimpBrime (SB) developed SB Audio Buff. Nano Audio carries over the R-Team OC Nano panel idea.
+
+EQUALIZER APO
+
+Equalizer APO is an independent project, used through its configuration files for desktop equalization and optional separate VST add-ons. SB Audio Buff does not include the Equalizer APO application, binaries or installer in this source archive. Basic phone streaming, mixer and diagnostics can work without it. Follow the separate project's license and installation instructions if you install it.
+
+Official project: https://sourceforge.net/projects/equalizerapo/
+Equalizer APO's own project documentation identifies its GNU GPL license.
+
+INCLUDED ADD-ONS — GPL-2.0-or-later
+
+The full portable package contains the freshly built SBABSpace.dll (legacy effects), SBABSpace19.dll (expanded effects) and SBABLimiter08.dll. Their corresponding source is in Effects_Addon/Legacy_Source, Effects_Addon/Source and Limiter_Addon/Source respectively. The source-only archive contains no precompiled add-on DLLs. The supplied add-on README files explain building, installing and removing these optional components. They retain their GPL-2.0-or-later notices and complete GNU GPL version 2 texts in their COPYING files.
+
+The VeSTige compatibility header aeffectx.h in the native add-ons retains the following original attribution:
+Copyright (c) 2006 Javier Serrano Polo <jasp00/at/users.sourceforge.net>
+It was part of Linux MultiMedia Studio (LMMS) and is included as distributed in the Equalizer APO project, under GNU GPL version 2 or (at the recipient's option) any later version. See each original header for the complete notice. No VST compatibility header is used in the managed phone sender.
+
+PhonePeakLimiter.cs and PhoneSpaceProcessor.cs are managed adaptations of the SBAB add-on algorithm headers, and carry GPL-2.0-or-later notices. The native plug-ins and managed adaptations' original notices must remain intact. GPL-2.0-COPYING.txt provides an additional unmodified copy of the GPL v2 text.
+
+WINDOWS
+
+SB Audio Buff uses Microsoft Windows Core Audio/WASAPI, WinForms, .NET Framework, and built-in Windows network and device APIs. These are supplied by or separately acquired from Microsoft under its own terms. No Windows framework or installer is bundled here.
+
+Names and marks of other projects and products identify their respective owners and do not imply endorsement.
+
+SOURCE AND COMPLIANCE
+
+The distributed add-on and managed source files, their original notices and compile instructions accompany the corresponding source release. SB Audio Buff is licensed under GPL-2.0-or-later; see LICENSE and LICENSE_NOTICE.txt. Corresponding source for every distributed GPL-covered binary must match that binary. For the public release, provide applicable license text, attribution and corresponding source alongside the relevant binary downloads. Distinct third-party licenses remain applicable to their respective components. The included notices do not alter rights under those licenses.

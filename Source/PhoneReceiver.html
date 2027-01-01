@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SB Audio Buff · Phone Speaker</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#17191d;color:#f2f4f7}
+*{box-sizing:border-box}body{margin:0;padding:24px;min-height:100dvh;display:grid;place-items:center}
+main{width:min(100%,420px)}h1{color:#a6c6ff;font-size:28px;margin:0 0 2px}h2{font-size:16px;color:#b4bbc7;font-weight:500;margin:0 0 26px}
+section{background:#24272d;border:1px solid #4d5666;border-radius:20px;padding:24px}
+.status{display:flex;align-items:center;gap:9px;font-size:14px;color:#b4bbc7;line-height:1.5;min-height:42px}
+.dot{width:10px;height:10px;background:#7b8495;border-radius:50%;flex:none}.dot.on{background:#7bd6d0;box-shadow:0 0 14px #7bd6d0}
+button{width:100%;border:0;border-radius:12px;padding:16px;font:700 17px system-ui;cursor:pointer;color:#17191d;background:#a6c6ff;margin:16px 0 22px}
+.secondary{font-size:14px;padding:11px;margin:12px 0 0;border:1px solid #4d5666;background:#17191d;color:#a6c6ff}.secondary:disabled{opacity:.55}
+label{display:block;color:#b4bbc7;font-size:14px;margin:12px 0 6px}select,input{width:100%;accent-color:#a6c6ff}
+select{font:inherit;color:inherit;background:#17191d;border:1px solid #4d5666;padding:10px;border-radius:8px}
+small{display:block;color:#b4bbc7;line-height:1.6;margin-top:20px}.readout{color:#a6c6ff;font-size:13px;margin-top:14px;min-height:18px}
+.meters{display:grid;grid-template-columns:18px 1fr;align-items:center;gap:5px 8px;margin-top:8px;color:#b4bbc7;font-size:12px}
+meter{width:100%;height:10px;accent-color:#7bd6d0}meter::-webkit-meter-optimum-value{background:#7bd6d0}
+details.remote{margin-top:14px;background:#24272d;border:1px solid #4d5666;border-radius:16px;padding:16px}
+summary{cursor:pointer;color:#a6c6ff;font-size:17px;font-weight:650;padding:3px}
+.remote p{font-size:13px;line-height:1.5;color:#b4bbc7;margin:10px 0}
+.remote fieldset{border:0;padding:0;margin:0;min-width:0}.remote fieldset:disabled{opacity:.55}
+.remote h3{font-size:14px;margin:18px 0 8px;color:#f2f4f7;font-weight:600;border-top:1px solid #4d5666;padding-top:14px}
+.remote .row{display:flex;gap:8px}.remote .row button{flex:1;min-width:0}.remote .row .wide{flex:1.5}
+.remote select{margin-bottom:4px}.remote button:disabled,.remote input:disabled,.remote select:disabled{opacity:.6;cursor:not-allowed}
+.remote .danger{color:#ffb1b5;border-color:#86535e}.remote .value{color:#a6c6ff;font-size:13px}
+</style></head><body><main><h1>SB Audio Buff</h1><h2>Phone Speaker</h2>
+<section><div class="status" role="status"><span id="dot" class="dot"></span><span id="status">Ready to receive PC audio</span></div>
+<button id="play">Start listening</button>
+<label for="volume">Receiver volume</label><input id="volume" type="range" min="0" max="100" value="100">
+<label for="buffer">Playback buffer</label><select id="buffer"><option value="0.12">Low latency · 120 ms</option><option selected value="0.30">Smooth · 300 ms</option><option value="0.60">Stable · 600 ms</option><option value="1.00">Maximum · 1000 ms</option><option value="sync">Synchronized · 600 ms</option></select>
+<div id="syncOptions" hidden>
+<label for="syncTrim">Sync delay adjustment (+ = later) <span id="syncTrimValue">0 ms</span></label>
+<input id="syncTrim" type="range" min="-150" max="150" step="5" value="0" aria-label="Additional synchronized playback delay in milliseconds">
+<div class="readout" id="syncInfo" role="status">Select this mode on each receiver.</div>
+</div>
+<div class="readout" id="receiverRole" role="status"></div><div class="readout" id="format"></div><div class="readout" id="levels" aria-label="Received left and right peak levels"></div>
+<div class="meters"><span>L</span><meter id="peakL" min="-60" max="0" value="-60" aria-label="Left received peak in dBFS"></meter><span>R</span><meter id="peakR" min="-60" max="0" value="-60" aria-label="Right received peak in dBFS"></meter></div>
+<div class="readout" id="stats"></div><div class="readout" id="networkQuality" role="status"></div>
+<button class="secondary" id="latency">Test phone latency</button><div class="readout" id="latencyResult" role="status"></div></section>
+<details class="remote" id="remotePanel"><summary>PC remote control</summary>
+<p id="remoteStatus" role="status">Start listening first. The first receiver can control PC audio when enabled on the PC.</p>
+<p id="remoteResult" role="status"></p>
+<fieldset id="remoteControls" disabled>
+<h3>Media playback</h3><div class="row">
+<button type="button" class="secondary" id="remotePrevious">Previous</button>
+<button type="button" class="secondary wide" id="remotePlay">Play / pause</button>
+<button type="button" class="secondary" id="remoteNext">Next</button></div>
+<h3>Windows master volume</h3><p id="remoteOutput">Default Windows output</p>
+<label for="remoteVolume">PC volume <span class="value" id="remoteVolumeValue">—</span></label>
+<input type="range" id="remoteVolume" min="0" max="100" value="0">
+<button type="button" class="secondary" id="remoteMute">Mute PC</button>
+<p>Separate from receiver volume. Windows hardware volume may not change the captured stream.</p>
+<h3>EQ &amp; sound effects</h3><p id="remoteEqStatus"></p>
+<label for="remotePreset">EQ preset</label><select id="remotePreset"></select>
+<button type="button" class="secondary" id="remoteApplyPreset">Apply preset</button>
+<button type="button" class="secondary" id="remoteBypass">Bypass EQ</button>
+<label for="remoteEffect">Sound effect</label><select id="remoteEffect"><option value="0">Off</option><option value="1">Echo</option><option value="2">Hallway</option><option value="3">Amphitheater</option><option value="4">Concert Hall</option><option value="5">Studio Room</option><option value="6">Cathedral</option><option value="7">Stereo Width</option></select>
+<label for="remoteAmount">Effect amount <span class="value" id="remoteAmountValue">0%</span></label>
+<input type="range" id="remoteAmount" min="0" max="100" value="0">
+<button type="button" class="secondary" id="remoteApplyEffect">Apply effect</button>
+<p id="remoteLimiter">Phone limiter —</p>
+<h3>Sleep timer</h3><label for="remoteSleep">Stop sharing after</label><select id="remoteSleep"><option value="0">Off</option><option value="1">1 minute</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option><option value="120">120 minutes</option></select>
+<button type="button" class="secondary" id="remoteSetSleep">Set sleep timer</button><p id="remoteCountdown">Off</p>
+<button type="button" class="secondary danger" id="remoteStop">Stop PC server</button>
+</fieldset></details>
+<small>Use your phone's media volume buttons. Keep this page open and the screen awake. Audio stays on your local network, but is not encrypted. Tap Stop when finished.</small>
+</main><script>
+'use strict';
+// Wire format: LE uint32 native rate, then [LE float64 monotonic milliseconds, stereo PCM16 LE].
+// X-SBAB-Timing: 1 selects timestamps; legacy test/receiver sources may omit them.
+// HTTP transfer chunk boundaries are not audio boundaries.
+class PcmReader {
+  constructor(onRate, onBlock, timed=false) { this.onRate=onRate; this.onBlock=onBlock; this.timed=timed; this.rate=0; this.pending=new Uint8Array(0); }
+  push(chunk) {
+    let data=new Uint8Array(this.pending.length+chunk.length);
+    data.set(this.pending); data.set(chunk,this.pending.length);
+    let pos=0;
+    if (!this.rate && data.length>=4) {
+      this.rate=new DataView(data.buffer).getUint32(0,true);
+      if(this.rate<8000||this.rate>96000) throw new Error('Unsupported audio format');
+      this.blockBytes=Math.max(1,Math.floor(this.rate/50))*4;
+      pos=4; this.onRate(this.rate);
+    }
+    if(this.rate) {
+      const prefix=this.timed?8:0, stride=this.blockBytes+prefix;
+      const end=pos+Math.floor((data.length-pos)/stride)*stride;
+      for(;pos<end;pos+=stride){
+        const time=this.timed?new DataView(data.buffer,pos,8).getFloat64(0,true):null;
+        if(this.timed&&(!Number.isFinite(time)||time<0))throw new Error('Invalid shared audio timestamp');
+        this.onBlock(data.subarray(pos+prefix,pos+stride),time);
+      }
+    }
+    this.pending=data.slice(pos);
+  }
+}
+const $=id=>document.getElementById(id);
+let run=null;
+const PREF_KEY='sbab-phone-preferences-v1', BUFFER_MODES=['0.12','0.30','0.60','1.00','sync'];
+function readPreferences(){
+  try{
+    const p=JSON.parse(localStorage.getItem(PREF_KEY)||'null');
+    if(!p||typeof p!=='object')return;
+    if(Number.isInteger(p.volume)&&p.volume>=0&&p.volume<=100)$('volume').value=String(p.volume);
+    if(BUFFER_MODES.includes(p.buffer))$('buffer').value=p.buffer;
+    if(Number.isInteger(p.trim)&&p.trim>=-150&&p.trim<=150)$('syncTrim').value=String(p.trim);
+  }catch(_){/* Private browser storage may be disabled. */}
+}
+function savePreferences(){
+  try{localStorage.setItem(PREF_KEY,JSON.stringify({volume:Number($('volume').value),buffer:$('buffer').value,trim:syncTrimMs()}));}catch(_){}
+}
+function newIntent(){
+  try{
+    const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+    return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(_){return null;} // No automatic retry without a strong listening intent.
+}
+const RECONNECT_DELAYS=[1000,2000,4000,8000,12000];
+const STREAM_TIMEOUT_MS=8000;
+
+function status(message,on=false){$('status').textContent=message;$('dot').classList.toggle('on',on);}
+const MAX_PENDING_BLOCKS=100; // 2 seconds of unscheduled PCM, independent of browser audio buffers.
+function clearScheduled(r){
+  for(const source of r.sources){try{source.stop();}catch(_){}}
+  r.sources.clear();r.next=0;r.started=false;
+}
+function enqueue(r,bytes,timeMs=null){
+  if(r.queue.length>=MAX_PENDING_BLOCKS){r.queue.shift();r.dropped++;}
+  const block=bytes.slice();block.timeMs=timeMs;r.queue.push(block);
+}
+function buffered(r){
+  return r.queue.length*r.blockDuration+Math.max(0,r.next-r.ctx.currentTime);
+}
+function levelText(peak){
+  return peak>0?Math.round(20*Math.log10(peak))+' dBFS':'−∞ dBFS';
+}
+function peakMeter(peak){return peak>0?Math.max(-60,Math.min(0,20*Math.log10(peak))):-60;}
+function showStats(r){
+  if(run!==r||!r.rate)return;
+  $('peakL').value=r.started?peakMeter(r.peakLeft||0):-60;
+  $('peakR').value=r.started?peakMeter(r.peakRight||0):-60;
+  $('levels').textContent=r.started?'Received L '+levelText(r.peakLeft||0)+'  ·  R '+levelText(r.peakRight||0):'Waiting for PCM';
+  $('stats').textContent=Math.round(buffered(r)*1000)+' ms buffered · '+r.underruns+' underruns · '+r.dropped+' dropped blocks';
+}
+function scheduleBatch(r,count,speed=1){
+  let chunks=r.queue.splice(0,count);
+  const n=chunks.reduce((sum,b)=>sum+b.length/4,0);
+  const audio=r.ctx.createBuffer(2,n,r.rate), left=audio.getChannelData(0),right=audio.getChannelData(1);
+  let pos=0, peakLeft=0, peakRight=0;
+  for(const bytes of chunks){
+    const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    for(let i=0;i<bytes.length/4;i++,pos++){
+      left[pos]=v.getInt16(i*4,true)/32768;right[pos]=v.getInt16(i*4+2,true)/32768;
+      peakLeft=Math.max(peakLeft,Math.abs(left[pos]));peakRight=Math.max(peakRight,Math.abs(right[pos]));
+    }
+  }
+  r.peakLeft=peakLeft;r.peakRight=peakRight;
+  const source=r.ctx.createBufferSource();source.buffer=audio;source.connect(r.gain);
+  r.sources.add(source);source.onended=()=>{r.sources.delete(source);source.disconnect();};
+  if(speed!==1)source.playbackRate.value=speed;
+  source.start(r.next);r.next+=n/r.rate/speed;
+}
+// Optional shared-clock scheduler. Only one short probe burst every 30 s,
+// only when this receiver selects Sync; no extra capture or audio analyzer.
+const SYNC_DELAY_MS=600, SYNC_HORIZON=0.18, SYNC_LEAD=0.018;
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+function syncSelected(){return $('buffer').value==='sync';}
+function syncTrimMs(){return clamp(Number($('syncTrim').value)||0,-150,150);}
+function syncView(){
+  $('syncOptions').hidden=!syncSelected();
+  const trim=syncTrimMs();
+  $('syncTrimValue').textContent=(trim>0?'+':'')+trim+' ms';
+}
+async function syncClock(r){
+  if(r.syncAbort||run!==r||!syncSelected()||!r.receiverToken||!r.timed)return;
+  const generation=r.syncGeneration||0, abort=new AbortController();r.syncAbort=abort;
+  const timeout=setTimeout(()=>abort.abort(),4500);
+  const samples=r.clockOffset==null?5:3;
+  let best=null;
+  try{
+    for(let i=0;i<samples;i++){
+      const before=performance.now();
+      const reply=await fetch('clock',{cache:'no-store',signal:abort.signal,headers:{'X-SBAB-Receiver':r.receiverToken}});
+      if(!reply.ok)throw new Error('PC clock unavailable');
+      const raw=(await reply.text()).trim(), after=performance.now();
+      const server=Number(raw), rtt=after-before;
+      if(!/^\d+(?:\.\d+)?$/.test(raw)||!Number.isFinite(server)||rtt<0||rtt>250)continue;
+      const offset=server-(before+after)/2;
+      if(!best||rtt<best.rtt)best={offset,rtt};
+    }
+  }catch(_){/* A valid earlier sample remains usable even if a later probe fails. */}
+  finally{
+    clearTimeout(timeout);
+    if(r.syncAbort===abort)r.syncAbort=null;
+  }
+  if(run!==r||!syncSelected()||generation!==(r.syncGeneration||0))return;
+  if(best){
+    if(r.clockOffset==null||Math.abs(best.offset-r.clockOffset)>80){
+      if(r.clockOffset!=null)clearScheduled(r);
+      r.clockOffset=best.offset;
+    }else r.clockOffset+=0.25*(best.offset-r.clockOffset);
+    r.clockRtt=best.rtt;r.clockNext=performance.now()+30000;
+  }else{
+    r.clockNext=performance.now()+3000;
+    if(r.clockOffset==null)status('Sync clock unavailable · retrying',true);
+  }
+}
+// Convert a target at the device output to an AudioContext start time.
+// Use the browser's output-clock mapping where available, not wall time.
+function syncMapping(r){
+  const now=performance.now(), ctx=r.ctx;
+  if(typeof ctx.getOutputTimestamp==='function'){
+    try{
+      const t=ctx.getOutputTimestamp();
+      if(t&&Number.isFinite(t.contextTime)&&Number.isFinite(t.performanceTime)&&
+         t.performanceTime>0&&Math.abs(t.performanceTime-now)<1000&&
+         t.contextTime>=0&&t.contextTime<=ctx.currentTime+0.1){
+        return {performance:t.performanceTime,context:t.contextTime,reported:true};
+      }
+    }catch(_){}
+  }
+  const delay=k=>Number.isFinite(ctx[k])&&ctx[k]>=0&&ctx[k]<=1?ctx[k]:0;
+  return {performance:now,context:ctx.currentTime-delay('baseLatency')-delay('outputLatency'),reported:false};
+}
+function syncDesired(r,block,mapping){
+  return mapping.context+(block.timeMs+SYNC_DELAY_MS+(r.syncTrim==null?syncTrimMs():r.syncTrim)-r.clockOffset-mapping.performance)/1000;
+}
+function pumpSync(r){
+  if(!r.timed||!r.receiverToken){
+    status('Synchronized mode requires the current SBAB server. Select another buffer.',true);return;
+  }
+  if(performance.now()>=(r.clockNext||0)&&!r.syncAbort)syncClock(r);
+  if(r.clockOffset==null){
+    $('syncInfo').textContent=r.syncAbort?'Estimating the PC clock…':'Waiting for a clock sample…';showStats(r);return;
+  }
+  const now=r.ctx.currentTime,mapping=syncMapping(r);
+  const info='Shared 600 ms target · clock RTT '+Math.round(r.clockRtt)+' ms · '+(mapping.reported?'output clock':'estimated output timing');
+  if($('syncInfo').textContent!==info)$('syncInfo').textContent=info;
+  if(r.started&&r.next<=now+0.003){r.started=false;r.next=0;r.underruns++;status('Sync rebuffering · waiting for audio',true);}
+  // Expired blocks never push play-out late. Large gaps stay silent, then
+  // resume on the shared timeline; existing scheduled audio isn't cancelled.
+  while(r.queue.length){
+    const desired=syncDesired(r,r.queue[0],mapping);
+    if(!Number.isFinite(desired)||r.queue[0].timeMs==null||desired<now+SYNC_LEAD||
+       (r.started&&desired<r.next-0.040)){
+      r.queue.shift();r.dropped++;continue;
+    }
+    if(desired>now+SYNC_HORIZON||r.started&&r.next>now+SYNC_HORIZON)break;
+    if(!r.started||r.next<now+SYNC_LEAD||desired>r.next+0.040){
+      r.next=desired;r.started=true;
+      status('Connected · synchronized playback',true);
+    }
+    // Accumulate only consecutive blocks: a capture gap is not PCM.
+    let count=1;
+    while(count<Math.min(4,r.queue.length)){
+      const spacing=r.queue[count].timeMs-r.queue[count-1].timeMs;
+      if(Math.abs(spacing-r.blockDuration*1000)>2)break;
+      count++;
+    }
+    // Subtle, bounded rate correction compensates differing audio clocks.
+    // If we're late, consume slightly faster; if early, slightly slower.
+    const speed=1+clamp((r.next-desired)*0.5,-0.0075,0.0075);
+    scheduleBatch(r,count,speed);
+  }
+  showStats(r);
+}
+function pump(r){
+  if(run!==r||!r.rate||r.ctx.state!=='running')return;
+  if(syncSelected()){pumpSync(r);return;}
+  const now=r.ctx.currentTime, target=Number($('buffer').value);
+  if(r.started&&r.next<=now+0.003){
+    r.started=false;r.next=0;r.underruns++;
+    status('Rebuffering · waiting for PC audio',true);
+  }
+  if(!r.started){
+    if(r.queue.length*r.blockDuration+0.00001<target){showStats(r);return;}
+    r.next=now+0.025;r.started=true;
+    status('Connected · playing PC audio',true);
+  }
+  // Keep a continuous Web Audio timeline; network bursts fill the queue rather than
+  // cancelling scheduled buffers. Batch up to four 20 ms blocks to reduce node churn.
+  while(r.queue.length&&r.next-now<target+0.10){
+    if(r.queue.length===1&&r.next-now>0.060)break;
+    scheduleBatch(r,Math.min(4,r.queue.length));
+  }
+  showStats(r);
+}
+async function probeHealth(r){
+  if(run!==r||!r.receiverToken||!r.intent||r.healthAbort)return;
+  const abort=new AbortController();r.healthAbort=abort;
+  const timeout=setTimeout(()=>abort.abort(),3500);
+  const before=performance.now();
+  try{
+    const response=await fetch('health',{cache:'no-store',signal:abort.signal,headers:{'X-SBAB-Receiver':r.receiverToken}});
+    if(!response.ok)throw new Error('Health unavailable');
+    const raw=(await response.text()).trim(),elapsed=performance.now()-before;
+    if(run!==r)return;
+    if(!/^\d{1,4}\/\d{1,15}\/\d{1,15}$/.test(raw)||elapsed<0||elapsed>5000)throw new Error('Invalid health');
+    const [queue,drops,stalls]=raw.split('/').map(Number);
+    if(queue>1000)throw new Error('Invalid health');
+    showRole(response,r);
+    const total=[drops,stalls,r.dropped,r.underruns], previous=r.healthPrevious;
+    const interrupted=previous&&[0,2,3].some(i=>total[i]>previous[i]);
+    const slow=previous&&total[1]>previous[1];
+    r.healthPrevious=total;
+    const quality=interrupted||elapsed>=200||queue>=500?'Poor':slow||elapsed>=75||queue>=160?'Fair':'Good';
+    $('networkQuality').textContent='Network '+quality+' · '+Math.round(elapsed)+' ms RTT · PC queue '+queue+' ms';
+  }catch(_){if(run===r)$('networkQuality').textContent='Network quality unavailable';}
+  finally{clearTimeout(timeout);if(r.healthAbort===abort)r.healthAbort=null;r.healthNext=performance.now()+10000;}
+}
+function showRole(response,r){
+  if(run!==r)return;
+  const role=response.headers.get('X-SBAB-Role');
+  if(role==='controller'||role==='listener'){
+    r.role=role;
+    $('receiverRole').textContent=role==='controller'?'Controller · PC permission required':'Listening only · shared audio';
+  }
+}
+function clearTransport(r){
+  clearInterval(r.timer);r.abort.abort();
+  if(r.latencyAbort)r.latencyAbort.abort();
+  if(r.syncAbort)r.syncAbort.abort();
+  if(r.healthAbort)r.healthAbort.abort();
+  clearScheduled(r);r.queue.length=0;
+}
+function clearReceiverDisplay(){
+  $('syncInfo').textContent='Select this mode on each receiver.';
+  $('networkQuality').textContent='';
+  $('receiverRole').textContent='';if(typeof remoteReceiverChanged==='function')remoteReceiverChanged();
+  $('format').textContent='';$('levels').textContent='';$('peakL').value=-60;$('peakR').value=-60;
+  $('stats').textContent='';$('latencyResult').textContent='';$('latency').disabled=false;
+}
+function stop(message='Stopped'){
+  const r=run;run=null;
+  if(r){clearTransport(r);r.ctx.close().catch(()=>{});}
+  clearReceiverDisplay();$('play').textContent='Start listening';status(message);
+}
+function attempt(ctx,gain,intent,retries=0,connected=false){
+  return {ctx,gain,intent,retries,everConnected:connected,abort:new AbortController(),sources:new Set(),
+    next:0,rate:0,blockDuration:0,queue:[],started:false,underruns:0,dropped:0,timer:null,syncTrim:syncTrimMs()};
+}
+function waitRetry(r,ms){
+  return new Promise(resolve=>{
+    const finish=()=>{clearTimeout(timer);r.abort.signal.removeEventListener('abort',finish);resolve();};
+    const timer=setTimeout(finish,ms);
+    r.abort.signal.addEventListener('abort',finish,{once:true});
+    if(r.abort.signal.aborted)finish();
+  });
+}
+function terminalError(message){const e=new Error(message);e.terminal=true;return e;}
+async function listen(initial){
+  let r=initial;
+  while(run===r){
+    try{
+      r.lastData=performance.now();r.healthNext=r.lastData+1000;
+      r.timer=setInterval(()=>{
+        if(run!==r)return;
+        try{
+          if(r.intent&&performance.now()-r.lastData>STREAM_TIMEOUT_MS){r.abort.abort();return;}
+          if(r.intent&&r.receiverToken&&r.rate&&performance.now()>=r.healthNext&&!r.healthAbort)probeHealth(r);
+          pump(r);
+        }catch(e){stop(e.message);}
+      },25);
+      const response=await fetch('audio',{cache:'no-store',signal:r.abort.signal,headers:r.intent?{'X-SBAB-Intent':r.intent}:{}});
+      if(run!==r)return;
+      if(!response.ok){
+        const message=await response.text();
+        if(response.status===410||response.status===404||response.status===403||
+           (response.status===409&&!r.everConnected)||![409,429,500,502,503,504].includes(response.status))
+          throw terminalError(message||'PC rejected listening.');
+        throw new Error(message);
+      }
+      if(run!==r)return;
+      const token=response.headers.get('X-SBAB-Receiver');
+      r.receiverToken=/^[a-f0-9]{32}$/.test(token||'')?token:null;
+      r.timed=response.headers.get('X-SBAB-Timing')==='1';
+      r.everConnected=true;r.connectedAt=performance.now();r.lastData=r.connectedAt;
+      showRole(response,r);
+      if(typeof remoteReceiverChanged==='function')remoteReceiverChanged();
+      if(!response.body||!response.body.getReader)throw terminalError('Streaming is unsupported in this browser');
+      const reader=response.body.getReader();
+      const pcm=new PcmReader(rate=>{if(run!==r)return;r.rate=rate;r.blockDuration=Math.floor(rate/50)/rate;$('format').textContent=(rate/1000)+' kHz · stereo PCM16';status('Connected · filling playback buffer',true);},
+        (block,timeMs)=>enqueue(r,block,timeMs),r.timed);
+      while(run===r){
+        const item=await reader.read();
+        if(run!==r)return;
+        if(item.done)throw new Error('PC stream ended. Tap Start to reconnect.');
+        r.lastData=performance.now();
+        // A flapping link never gets infinite immediate retries.
+        if(r.lastData-r.connectedAt>=15000)r.retries=0;
+        try{pcm.push(item.value);}catch(e){throw terminalError(e.message);}
+        pump(r);
+      }
+    }catch(error){
+      if(run!==r)return;
+      if(error.terminal||!r.intent||r.retries>=RECONNECT_DELAYS.length){
+        stop(error.terminal?error.message:(r.intent?'Connection lost · tap Start listening to retry.':error.message||'Connection lost. Tap Start to reconnect.'));return;
+      }
+      clearTransport(r);
+      const delay=RECONNECT_DELAYS[r.retries];
+      r=attempt(r.ctx,r.gain,r.intent,r.retries+1,r.everConnected);run=r;
+      clearReceiverDisplay();
+      status('Connection interrupted · reconnecting '+r.retries+'/'+RECONNECT_DELAYS.length+'…');
+      await waitRetry(r,delay);
+    }
+  }
+}
+async function start(){
+  let r,ctx;
+  try{
+    if(run)return;
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)throw new Error('Use a current version of Chrome or Samsung Internet');
+    ctx=new AudioContextClass({latencyHint:'interactive'});
+    const gain=ctx.createGain();gain.gain.value=Number($('volume').value)/100;gain.connect(ctx.destination);
+    r=attempt(ctx,gain,newIntent());run=r;
+    $('play').textContent='Stop listening';$('latencyResult').textContent='';status('Connecting to PC…');
+    await ctx.resume();
+    if(run!==r)return;
+    await listen(r);
+  }catch(error){if(run===r||!r){if(!r&&ctx)ctx.close().catch(()=>{});stop(error.message||'Connection lost. Tap Start to reconnect.');}}
+}
+// Five local HTTP round trips, measured only after an explicit tap.
+// Do not change the PCM wire format, scheduling, buffer target, or volume.
+function latencyMs(seconds){
+  return typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0&&seconds<=5?Math.round(seconds*1000):-1;
+}
+async function testLatency(){
+  const r=run, view=$('latencyResult'), button=$('latency');
+  if(!r||!r.receiverToken||!r.rate||!r.started||r.ctx.state!=='running'){view.textContent='Start listening and wait for playback first.';return;}
+  if(r.latencyAbort)return;
+  const abort=new AbortController();r.latencyAbort=abort;button.disabled=true;
+  const timeout=setTimeout(()=>abort.abort(),8000);
+  view.textContent='Measuring five local round trips…';
+  try{
+    const rtts=[];let epoch=null;
+    for(let i=0;i<5;i++){
+      const before=performance.now();
+      const reply=await fetch('latency',{cache:'no-store',signal:abort.signal,headers:{'X-SBAB-Receiver':r.receiverToken}});
+      if(!reply.ok)throw new Error('PC diagnostics unavailable');
+      const session=(await reply.text()).trim();
+      const elapsed=performance.now()-before;
+      if(!/^\d{1,10}$/.test(session)||!(elapsed>=0&&elapsed<=5000))throw new Error('Invalid latency response');
+      if(epoch!==null&&epoch!==session)throw new Error('Receiver changed; retry');
+      epoch=session;rtts.push(Math.round(elapsed));
+    }
+    if(run!==r||!r.started||r.ctx.state!=='running')throw new Error('Playback interrupted; retry');
+    rtts.sort((a,b)=>a-b);
+    const queue=latencyMs(buffered(r)), base=latencyMs(r.ctx.baseLatency), output=latencyMs(r.ctx.outputLatency);
+    if(queue<0)throw new Error('Buffer estimate unavailable');
+    const report=[epoch,rtts[0],rtts[2],rtts[4],queue,base,output].join('/');
+    const reply=await fetch('latency/report/'+report,{cache:'no-store',signal:abort.signal,headers:{'X-SBAB-Receiver':r.receiverToken}});
+    if(!reply.ok)throw new Error('PC refused the result; retry');
+    await reply.text();
+    if(run===r)view.textContent='HTTP RTT '+rtts[2]+' ms · '+queue+' ms buffered. Result sent to PC.';
+  }catch(e){if(run===r)view.textContent=abort.signal.aborted?'Latency test timed out. Try again.':(e.message||'Latency test failed');}
+  finally{clearTimeout(timeout);r.latencyAbort=null;if(run===r)button.disabled=false;}
+}
+$('latency').addEventListener('click',testLatency);
+$('play').addEventListener('click',()=>run?stop():start());
+$('volume').addEventListener('input',()=>{if(run)run.gain.gain.value=Number($('volume').value)/100;});
+$('volume').addEventListener('change',savePreferences);
+$('buffer').addEventListener('change',()=>{
+  savePreferences();syncView();
+  if(run){
+    const r=run;
+    if(r.syncAbort)r.syncAbort.abort();
+    r.syncGeneration=(r.syncGeneration||0)+1;r.clockOffset=null;r.clockNext=0;
+    clearScheduled(r);r.queue.length=0;
+    status(syncSelected()?'Aligning to the PC clock…':'Adjusting playback buffer',true);showStats(r);
+  }
+});
+$('syncTrim').addEventListener('input',syncView);
+$('syncTrim').addEventListener('change',()=>{savePreferences();if(run){run.syncTrim=syncTrimMs();if(syncSelected()){clearScheduled(run);status('Adjusting sync delay…',true);}}});
+readPreferences();syncView();
+window.addEventListener('pagehide',()=>stop());
+</script><script>
+'use strict';
+// No remote traffic until the user opens this panel. The receiver's Web Audio
+// queue, timing and volume are independent of this single-flight HTTP client.
+let remoteState=null, remotePoll=null, stateRequest=null, commandBusy=false,
+  effectDirty=false,sleepDirty=false,volumeEditing=false,presetSignature='';
+const remotePanel=$('remotePanel'), remoteControls=$('remoteControls');
+const remoteDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function remoteMessage(message){$('remoteStatus').textContent=message;}
+async function remoteFetch(command){
+  const r=run;
+  if(!r||!r.receiverToken)throw new Error('Start listening first.');
+  const abort=new AbortController(), timeout=setTimeout(()=>abort.abort(),3500);
+  try{
+    const response=await fetch('remote',{method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',
+      referrerPolicy:'same-origin',cache:'no-store',signal:abort.signal,
+      headers:{'Content-Type':'text/plain','X-SBAB-Remote':'1','X-SBAB-Receiver':r.receiverToken},body:command});
+    if(run!==r)throw new Error('Receiver changed.');
+    showRole(response,r);
+    if(!response.ok){const error=new Error(await response.text()||'PC remote unavailable');error.status=response.status;throw error;}
+    const result=command==='state'?await response.json():await response.text();
+    if(run!==r)throw new Error('Receiver changed.');
+    return result;
+  }finally{clearTimeout(timeout);}
+}
+function remoteEnable(){
+  const s=remoteState, ready=!!s&&s.pcReady&&!commandBusy, eq=ready&&s.eqAvailable, master=ready&&s.masterVolume!==null;
+  remoteControls.disabled=!s||commandBusy;
+  for(const id of ['remotePrevious','remotePlay','remoteNext'])$(id).disabled=!ready;
+  for(const id of ['remoteVolume','remoteMute'])$(id).disabled=!master;
+  for(const id of ['remotePreset','remoteApplyPreset','remoteBypass','remoteEffect','remoteAmount','remoteApplyEffect'])$(id).disabled=!eq;
+  $('remoteApplyPreset').disabled=!eq||!$('remotePreset').value;
+  $('remoteAmount').disabled=!eq||$('remoteEffect').value==='0';
+}
+function renderRemote(s){
+  remoteState=s;
+  $('remoteOutput').textContent=s.masterVolume===null?'Windows master unavailable · refresh shortly':(s.masterOutput||'Default Windows output');
+  if(s.masterError)$('remoteOutput').textContent+=' · '+s.masterError;
+  if(!volumeEditing&&s.masterVolume!==null)$('remoteVolume').value=String(s.masterVolume);
+  $('remoteVolumeValue').textContent=s.masterVolume===null?'—':$('remoteVolume').value+'%';
+  $('remoteMute').textContent=s.muted?'Unmute PC':'Mute PC';
+  $('remoteEqStatus').textContent=s.eqAvailable?(s.eqTarget+' · '+s.activePreset+' · '+(s.bypass?'bypassed':'EQ on')+
+    (s.directEq?'':' · phone direct tuning off')):'Connect an available EQ target on the PC.';
+  if(s.morePresets)$('remoteEqStatus').textContent+=' · '+s.morePresets+' more custom profiles on PC';
+  $('remoteBypass').textContent=s.bypass?'Enable EQ':'Bypass EQ';
+  const signature=JSON.stringify(s.presets);
+  if(signature!==presetSignature||!$('remotePreset').options.length){
+    const old=$('remotePreset').value; $('remotePreset').replaceChildren();
+    $('remotePreset').add(new Option('Choose a preset',''));
+    for(const p of s.presets)$('remotePreset').add(new Option(p.name,p.key));
+    if(s.presets.some(p=>p.key===old))$('remotePreset').value=old;
+    else {const active=s.presets.find(p=>p.name===s.activePreset);$('remotePreset').value=active?active.key:'';}
+    presetSignature=signature;
+  }
+  for(const option of $('remoteEffect').options)option.disabled=!(s.effectMask&(1<<Number(option.value)));
+  if(!effectDirty){$('remoteEffect').value=String(s.effectMode);$('remoteAmount').value=String(s.effectAmount);}
+  $('remoteAmountValue').textContent=$('remoteAmount').value+'%';
+  $('remoteLimiter').textContent=!s.limiter?'Phone limiter off':!s.receiver?'Phone limiter ready · no receiver':
+    'Phone limiter · '+Number(s.reduction).toFixed(1)+' dB peak reduction since last update';
+  if(!sleepDirty)$('remoteSleep').value=String(s.sleepMinutes);
+  const seconds=s.sleepRemaining;
+  $('remoteCountdown').textContent=s.sleepMinutes===0?'Timer off':'Remaining '+Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s';
+  remoteEnable();
+}
+function remoteReceiverChanged(){
+  remoteState=null;effectDirty=false;sleepDirty=false;volumeEditing=false;
+  $('remoteResult').textContent='';remoteEnable();
+  remoteMessage(run&&run.receiverToken?'Checking receiver role…':'Start listening first.');
+  if(remotePanel.open&&run&&run.receiverToken)refreshRemote();
+}
+async function refreshRemote(){
+  if(!remotePanel.open||commandBusy||stateRequest||document.hidden)return;
+  const r=run;
+  if(!r||!r.receiverToken){remoteState=null;remoteEnable();remoteMessage('Start listening first.');return;}
+  const request=remoteFetch('state');stateRequest=request;
+  try{
+    const s=await request;
+    if(!remotePanel.open||run!==r)return;
+    renderRemote(s);
+    if(!commandBusy)remoteMessage(s.pcReady?'PC remote connected · trusted LAN':'PC busy · controls limited');
+  }catch(e){
+    if(run!==r)return;
+    remoteState=null;remoteEnable();
+    if(remotePanel.open)remoteMessage(e.name==='AbortError'?'PC did not respond.':(e.message||'PC connection unavailable.'));
+  }finally{if(stateRequest===request)stateRequest=null;}
+}
+async function remoteAction(command){
+  const r=run;
+  if(!r||!r.receiverToken||!remoteState||commandBusy||!remotePanel.open)return;
+  commandBusy=true;remoteEnable();
+  try{
+    // A tap during a state fetch waits only for that single request; commands
+    // are never retried automatically or queued in a burst.
+    if(stateRequest){try{await stateRequest;}catch(_){return;}await remoteDelay(230);}
+    if(run!==r||!remoteState||!remotePanel.open)return;
+    $('remoteResult').textContent='Sending to PC…';
+    const message=await remoteFetch(command);
+    if(run!==r)return;
+    $('remoteResult').textContent=message;
+    if(command==='stop'){stop('PC server stopped');remoteState=null;return;}
+    if(command.startsWith('effect '))effectDirty=false;
+    if(command.startsWith('sleep '))sleepDirty=false;
+  }catch(e){
+    if(run!==r)return;
+    if(e.status===403)remoteState=null;
+    $('remoteResult').textContent=e.name==='AbortError'?'Command timed out; refresh before retrying.':(e.message||'PC command failed.');
+  }finally{
+    commandBusy=false;volumeEditing=false;remoteEnable();
+    // A brief gap also allows the endpoint worker to read back a volume edit.
+    if(command!=='stop')setTimeout(refreshRemote,500);
+  }
+}
+function remoteToggle(){
+  if(remotePanel.open){refreshRemote();if(!remotePoll)remotePoll=setInterval(refreshRemote,2500);}
+  else {if(remotePoll)clearInterval(remotePoll);remotePoll=null;remoteState=null;effectDirty=false;sleepDirty=false;volumeEditing=false;remoteEnable();}
+}
+remotePanel.addEventListener('toggle',remoteToggle);
+$('remotePrevious').addEventListener('click',()=>remoteAction('previous'));
+$('remotePlay').addEventListener('click',()=>remoteAction('playpause'));
+$('remoteNext').addEventListener('click',()=>remoteAction('next'));
+$('remoteVolume').addEventListener('input',()=>{volumeEditing=true;$('remoteVolumeValue').textContent=$('remoteVolume').value+'%';});
+$('remoteVolume').addEventListener('change',()=>{volumeEditing=false;remoteAction('volume '+$('remoteVolume').value);});
+$('remoteVolume').addEventListener('blur',()=>{volumeEditing=false;});
+$('remoteMute').addEventListener('click',()=>remoteAction('mute '+(remoteState.muted?'0':'1')));
+$('remotePreset').addEventListener('change',remoteEnable);
+$('remoteApplyPreset').addEventListener('click',()=>remoteAction('preset '+$('remotePreset').value));
+$('remoteBypass').addEventListener('click',()=>remoteAction('bypass '+(remoteState.bypass?'0':'1')));
+$('remoteEffect').addEventListener('change',()=>{effectDirty=true;remoteEnable();});
+$('remoteAmount').addEventListener('input',()=>{effectDirty=true;$('remoteAmountValue').textContent=$('remoteAmount').value+'%';});
+$('remoteApplyEffect').addEventListener('click',()=>remoteAction('effect '+$('remoteEffect').value+' '+$('remoteAmount').value));
+$('remoteSleep').addEventListener('change',()=>{sleepDirty=true;});
+$('remoteSetSleep').addEventListener('click',()=>remoteAction('sleep '+$('remoteSleep').value));
+$('remoteStop').addEventListener('click',()=>{if(window.confirm('Stop the PC server and disconnect all receivers?'))remoteAction('stop');});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshRemote();});
+window.addEventListener('pagehide',()=>{if(remotePoll)clearInterval(remotePoll);remotePoll=null;});
+window.addEventListener('pageshow',()=>{if(remotePanel.open)remoteToggle();});
+</script></body></html>

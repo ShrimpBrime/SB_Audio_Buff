@@ -1,0 +1,28 @@
+SB AUDIO BUFF — WARRANTY, LIMITATIONS AND SAFE USE
+Applies to SB Audio Buff 1.0.0
+December 26, 2026
+Publisher: ShrimpBrime (SB)
+
+SOFTWARE PROVIDED AS IS
+
+To the extent permitted by applicable law and unless expressly agreed otherwise in writing, SB Audio Buff and the included add-ons are provided as is and as available, without express or implied warranties, including warranties of merchantability, fitness for a particular purpose or uninterrupted operation. No guarantee is made that the software is error-free or compatible with every PC, Windows version, driver, audio endpoint, browser or phone.
+
+To the extent permitted by applicable law, the publisher and contributors are not liable for losses or damage arising out of use of, or inability to use, the software, including data or configuration loss, interrupted playback, equipment damage, lost profits or other indirect or consequential loss. Nothing in this notice excludes or limits rights, remedies or liability that cannot lawfully be excluded or limited. Applicable software licenses and mandatory consumer protections govern where relevant. No promise of support, availability of updates or particular future features is made.
+
+NETWORK AND PLAYBACK LIMITATIONS
+
+Phone speaker is intended for general-purpose audio playback over a trusted local network. The app does not guarantee connection availability, uninterrupted or skip-free audio, maximum latency, exact lip-sync, sample-perfect or acoustic synchronization, or operation when a phone browser is backgrounded or the screen is off. Wi-Fi congestion, signal conditions, router behavior, TCP delays, Windows audio, hardware, drivers, device power management, browsers and receiver buffering can all change performance. Buffer modes and synchronization delay targets are not measurements of total acoustic delay. Reconnect attempts are limited and may fail. Test your own setup.
+
+The network quality and latency readouts are estimates or reported software measurements, not certified network, acoustic or hardware measurements. The limiter and digital level/clip meters are not hardware, speaker or hearing-safety guarantees. Protected, exclusive, raw or offloaded audio may not be captured or processed.
+
+TRUSTED LAN ONLY
+
+Local phone streaming uses unencrypted HTTP. Treat the QR code and URL as private access information during the session. Use a trusted private network; avoid guest/untrusted networks and Internet port forwarding, and do not stream audio or share content for which you lack authorization. Stop sharing before leaving a trusted environment. Remote control is optional, and should be enabled only when you trust those who can join. Auto-start is optional and checks the saved network, but a network category or software check does not establish that a network is safe.
+
+SAFE AND RESPONSIBLE USE
+
+Start with a modest audio level, avoid excessive listening levels, and raise volume gradually. Equalization, effects or volume changes can alter output substantially. A digital limiter does not guarantee safe sound pressure, amplifier operation, speaker protection or absence of damaging peaks. Disconnect EQ or bypass processing when troubleshooting, back up important configurations and test changes with appropriate equipment and comfortable volume.
+
+SB Audio Buff is designed for ordinary personal and general-purpose audio use. It is not designed, tested or certified as an emergency, alarm, life-safety, medical, hearing-protection, calibrated measurement, or other mission-critical system. Do not rely on it for those purposes or for alerts whose interruption could cause harm. Maintain an independent reliable alert or communications path when necessary.
+
+The software's license grants rights according to its own terms. This information describes capabilities and risks and does not add restrictions to any applicable open-source license. Review the included License and notices and Privacy policy (also available under Help).

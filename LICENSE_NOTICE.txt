@@ -1,0 +1,19 @@
+SB AUDIO BUFF — LICENSE AND COPYRIGHT
+Version 1.0.0
+December 26, 2026
+Copyright (C) 2026 ShrimpBrime (SB) and respective contributors.
+
+APPLICATION LICENSE — GPL-2.0-or-later
+
+SB Audio Buff is free and open-source software. The original SB Audio Buff application source, including the managed audio processing, embedded receiver, application resources, documentation and build/test scripts authored for the project, is licensed by ShrimpBrime (SB), to the extent of the rights held by the publisher, under the GNU General Public License as published by the Free Software Foundation, version 2 or, at your option, any later version. You may use, copy, modify and redistribute the covered software under those terms. The full license text is in LICENSE (also in GPL-2.0-COPYING.txt and offline Help). The SPDX license identifier is GPL-2.0-or-later.
+
+The included GPL-licensed limiter/effects add-ons and managed adaptations retain their existing notices. Third-party material remains subject to its applicable original licenses and copyright notices; see THIRD_PARTY_NOTICES.txt. Equalizer APO is a separate project and is not bundled. Nothing in this notice claims ownership of its code, other third-party material or third-party marks.
+
+When distributing GPL-covered executable binaries, comply with the applicable GPL terms, including providing the corresponding source and notices as required. Official binary releases will be accompanied by matching corresponding source, which includes the code and scripts needed to build the distributed application and included add-ons. Donations are optional. No additional restrictive EULA or acceptance requirement is imposed on the GPL-covered software.
+
+The software is provided as is, without warranty to the extent allowed by applicable law. See DISCLAIMER.txt for limitations and safe use. Mandatory legal rights remain unaffected. The privacy policy and safety information do not restrict rights granted under the GNU GPL.
+
+Full license information: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+Support and privacy questions: contact ShrimpBrime (SB) via the SB SSD Temps forum (https://sb-ssd-temps.proboards.com/).
+
+Public privacy policy: https://sb-ssd-temps.proboards.com/thread/12/sb-audio-buff-privacy-policy

@@ -1,0 +1,44 @@
+SB AUDIO BUFF — PRIVACY POLICY
+Last updated: December 26, 2026
+Publisher: ShrimpBrime (SB)
+Applies to SB Audio Buff 0.9.35 and subsequent versions, including 1.0.0, with unchanged data practices.
+
+1. LOCAL-FIRST OPERATION
+
+SB Audio Buff does not require an account and does not include developer analytics, advertising trackers, automatic crash-report uploads or cloud audio processing. It does not upload your captured audio or preferences to the developer. Audio processing and diagnostics run on your devices.
+
+2. INFORMATION USED AND STORED
+
+To provide its features, SB Audio Buff reads Windows audio device names, endpoint identifiers, audio formats, playback sessions and volume. The app mixer may read session and process identifiers, executable paths and application names. Audio samples and diagnostic levels are processed in memory; the app has no audio recording or audio-export feature.
+
+Settings, custom EQ profiles, remembered devices, favorites, themes and hotkeys are saved locally in %LOCALAPPDATA%\SB Audio Buff. Optional startup registration uses a current-user Windows Run entry. Connecting desktop EQ maintains SBAB's entries in Equalizer APO's local configuration. Optional phone auto-start saves the selected playback device, adapter identifier, IPv4 address, subnet mask and Private network profile identifier in phone-autostart.txt to check the saved network.
+
+3. PHONE SPEAKER AND REMOTE CONTROL
+
+Phone Speaker is optional. It streams the selected Windows playback audio, including any audible calls or notifications, to connected browsers on the selected private local network. No Internet relay is used. The PC uses peer IP addresses, temporary receiver tokens, listening intents, controller/listener roles and connection, queue, drop and latency statistics in memory. The connected-device list shows receiver IP addresses and session statistics. Latency tests send timing and buffer measurements to the PC. The app does not persist a receiver history or record the stream.
+
+Optional remote control is off at each new server start. With PC permission, the current controller can view the default output name, volume/mute, preset names, EQ/effect, limiter and sleep state and send supported audio-control commands. The oldest remaining listener may become controller when the controller disconnects, only while permission is enabled.
+
+IMPORTANT: Audio and control data travel over unencrypted HTTP. The QR code and URL grant eligible local devices access to the current session. They are not encryption or protection against someone able to intercept local traffic. Use only a trusted private LAN, keep the QR/URL private, avoid sensitive audio and never forward the port to the Internet.
+
+4. BROWSER STORAGE AND EXPORTS
+
+The receiver saves three preferences in browser site storage: volume, playback buffer mode and sync delay adjustment. It does not save audio, receiver tokens, listening intents or remote permission there. Your browser may retain the address in history, storage or clipboard. You can clear these using browser controls.
+
+Screenshots, exported profiles and an exported audio diagnostics report are saved only when requested, to your chosen location. Reports contain measurements, device display names and timestamps, not audio samples, receiver URLs, tokens or network addresses. Review files and clipboard contents before sharing them.
+
+5. CHOICES AND REMOVAL
+
+Use Stop server, the tray Stop phone server command or exit the app to stop sharing. Closing the Phone Speaker window alone can leave sharing running. In Connected devices, use Disconnect selected to remove a receiver. Disable Allow phone remote control to revoke PC control, or uncheck Start saved server with SBAB to disable automatic sharing.
+
+Session data is temporary; local settings remain until changed or deleted. To remove saved settings, stop sharing, disable startup, disconnect EQ if desired, exit SBAB and back up or delete %LOCALAPPDATA%\SB Audio Buff. Remove your exports separately and clear browser site data. Windows audio settings and separate Equalizer APO installations may remain independently.
+
+6. THIRD-PARTY SERVICES
+
+Windows, browsers, Equalizer APO, this forum and download websites are separate products with their own privacy practices. Opening external links may expose ordinary browser/network information to those services. SB Audio Buff does not send audio to those sites.
+
+7. CONTACT AND UPDATES
+
+For privacy questions or requests, the publisher's support contact is ShrimpBrime (SB) via the SB SSD Temps forum: https://sb-ssd-temps.proboards.com/. Request a private reply or use private messaging; do not post sensitive information publicly. There is no developer-held cloud account or central audio database to access or erase. This policy will be updated when data practices change.
+
+Public privacy policy: https://sb-ssd-temps.proboards.com/thread/12/sb-audio-buff-privacy-policy

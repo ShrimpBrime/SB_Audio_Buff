@@ -1,0 +1,241 @@
+SB Audio Buff 1.0.0 — Offline user guide
+
+## Getting started
+SB Audio Buff is a Windows audio control utility with a 15-band equalizer, tone controls, sound effects, limiter, live spectrum, per-app mixer and local-network phone speaker.
+
+QUICK START: LOCAL PLAYBACK
+
+1. In Windows Sound, choose the speakers, headphones or display you want to hear. For Bluetooth devices, prefer the stereo output when Windows lists separate stereo and hands-free entries.
+
+2. Open Audio setup in SB Audio Buff. Install Equalizer APO if it is not present. Use its Device Selector to enable processing on the intended playback device. Restart Windows if requested by the installer.
+
+3. Click Recheck in Audio setup, choose the EQ target, and click Connect EQ. Play some familiar audio at a comfortable volume. Run Signal check to compare flat and −12 dB; an audible level change confirms the selected device is being processed. The check restores the prior settings when closed.
+
+4. Close Audio setup. Choose a preset and click Apply, or move the EQ sliders. Keep Bypass EQ unchecked to hear the tuning.
+
+The Mixer, Live spectrum and basic Phone speaker streaming can work without Equalizer APO. Main EQ, balance, mono and direct phone-stream tuning use the EQ connection. Optional sound effects and the limiter use the supplied add-ons.
+
+SB Audio Buff itself starts as a standard user. Installing Equalizer APO, copying plug-ins into Program Files or configuring the firewall may require Windows administrator permission.
+
+## Equalizer and tone
+The Playback card chooses which Windows output the EQ controls. Changing this selection is not the same as changing the Windows default audio output.
+
+The 15 sliders adjust the response from 31 Hz to 16 kHz, ±12 dB per band. Low frequencies control bass and weight; middle frequencies shape body and presence; high frequencies control brightness. Use modest adjustments and double-click an EQ or tone slider to reset it to 0 dB.
+
+The four tone sliders (±6 dB) combine with the individual bands:
+• Bass: weight below about 180 Hz.
+• Warmth: body around 250–500 Hz.
+• Vocal Clarity: presence around 2–4 kHz.
+• Treble: brightness above roughly 6 kHz.
+
+The EQ line shows the combined configured response before preamp, not a measurement of your speakers or room. Automatic preamp headroom reduces level to offset peak boost. Extra trim adds 0 to −18 dB of attenuation. Boosting several bands may make the resulting audio quieter due to headroom.
+
+Bypass EQ compares with the existing playback path by bypassing SBAB processing; it does not remove Equalizer APO. Disconnect EQ removes SBAB's managed configuration block. Other Equalizer APO configuration remains in place.
+
+## Effects and limiter
+SOUND EFFECTS
+
+Off removes the effect. Choose an effect and adjust Amount while listening:
+• Echo: distinct repeats.
+• Hallway: quick reflections.
+• Amphitheater: broad reflections and longer decay.
+• Concert Hall: spacious, smooth ambience.
+• Studio Room: tight, subtle reflections, with a deliberately lower maximum wet mix.
+• Cathedral: long, dramatic reverberation.
+• Stereo Width: increases stereo separation by reducing the center relative to the side, without raising the sample peaks. With Mono audio enabled or truly mono sound, there is no additional separation.
+
+Amount at zero is neutral. All seven effects also work in the direct phone-stream DSP when its tuning box is checked and main EQ is active. Phone speakers may physically limit perceived stereo width.
+
+For the original three effects, copy Effects_Addon\SBABSpace.dll from the portable package into the x64 Equalizer APO VSTPlugins folder. The four new effects use SBABSpace19.dll alongside it. The full portable release contains both DLLs; copy them to VSTPlugins. Only source builds need a native C++ compiler; use Build_Release.cmd to build the full release. Follow the path shown in Sound effects > Setup and click Recheck in Audio setup. New modes cannot be selected until their add-on is installed. Select Off before removing either plug-in; also update remembered outputs using it.
+
+LIMITER
+
+Copy Limiter_Addon\SBABLimiter08.dll into the same VSTPlugins folder if the limiter is unavailable. Audio setup can open both the add-on folder and the destination. Recheck after installation.
+
+Click Apply limiter to enable the limiter at a −1 dBFS digital sample ceiling. This also turns off Bypass EQ. Click Disable limiter to remove it. The meter measures local APO gain reduction (0–24 dB), not loudness. A reading of 0.0 dB with an active signal is normal when the signal is below the ceiling.
+
+Audio setup > Check meter runs an eight-second test at a −24 dBFS ceiling. Keep audio playing. Ending or closing the test restores normal settings.
+
+The limiter is a sample-peak safeguard, not a hearing-safety limit or true-peak guarantee. Keep listening volume comfortable. In Phone speaker, the separate reduction readout describes the sender's own limiter, rather than the local APO measurement.
+
+## Balance and mono
+Balance starts with L 100% / R 100%. Move left to attenuate the right channel, or right to attenuate the left. Neither channel is boosted. Double-click to center.
+
+Mono audio mixes stereo left and right at equal weights and sends the same mix to both channels; balance is applied afterward. Uncheck to return to stereo.
+
+Local channel controls apply on a connected stereo EQ output with Bypass EQ off. They are skipped for non-stereo layouts and audio checks. They do not change the Windows accessibility mono option or individual mixer levels.
+
+For direct phone processing, leave Apply main audio tuning to phone stream checked. The phone page reports both received PCM channel peaks before phone volume and physical speaker routing. A phone's own speakers may not reproduce the left/right balance like dedicated stereo speakers.
+
+## Presets and recall
+Select a category, then a preset, and click Apply. Flat resets the EQ bands, tone controls and extra trim. Music, Movies & Voice, Gaming and Soundbar include purpose-specific curves. Late Night is a tonal preset, not a dynamic compressor.
+
+Save profile stores the current bands, tones and trim under your own name. Select Custom profiles to apply or delete saved profiles. Profiles do not switch the Windows output or save the limiter, effects, balance, mono or bypass state.
+
+Settings > Profile import / export lets you Export profiles to a portable .sbabprofiles file and Import profiles from a backup. Import validates all entries before merging, skips matching names (case-insensitive), and never applies tuning automatically. Backups store only custom EQ bands, tones and trim; they do not include per-device remembered snapshots. Imports are limited to 1 MiB and 4096 profiles.
+
+A/B comparison (Settings) stores two temporary curves. Capture current as A, change EQ or load another preset, then capture current as B. Apply A, Apply B or Switch A/B. The pair belongs to one endpoint, lasts until exit and is replaced when capturing a different endpoint. Only bands, tones and trim are compared; limiter, effects, channels and current bypass are unchanged. Keep EQ enabled to hear the difference.
+
+Restore defaults (Settings) confirms a reset of current tuning: flat EQ, zero tones/trim, effects and limiter off, centered balance, mono off and EQ bypassed. The target stays attached. Saved profiles, remembered output snapshots, Windows volume and preferences remain untouched. Undo restores the previous changed tuning.
+
+Undo (Ctrl+Z in the main window) restores the previous tuning, including channel, effect, limiter and bypass adjustments. A slider drag counts as one edit. Undo history is cleared by changing outputs or restarting the app.
+
+Remember for this output saves a fuller snapshot for the selected endpoint. With SBAB running and EQ connected, that tuning is recalled when the remembered device becomes the Windows default multimedia output. This includes effects, balance, mono, limiter and bypass as well as EQ. To update a remembered snapshot, click Remember again after tuning.
+
+Forget turns off recall for the selected device without changing its current sound. Re-pairing a Bluetooth device may create a new Windows endpoint that needs a new remembered setting.
+
+## Live spectrum
+Check Live spectrum to view playback analysis. Auto source follows the outgoing phone stream when connected, otherwise the Windows default multimedia playback output. EQ target explicitly monitors the selected local EQ output instead.
+
+Phone peak measures digital PCM sent to the phone after enabled direct tuning; Loopback peak measures the Windows capture path. Neither measures speaker volume, room acoustics or sound pressure. The configured EQ response and measured spectrum are separate displays.
+
+No loopback packets indicates that the selected endpoint is not providing audio capture frames. Silent indicates that frames arrive but contain no measurable audio. Check Windows routing, start playback and select the correct source. Exclusive-mode or protected audio may not be captured.
+
+Uncheck Live spectrum to stop analysis without stopping playback or phone streaming. For phone Auto source, SBAB reuses the outgoing audio instead of opening an extra capture client.
+
+## Per-app mixer
+Open Mixer to adjust individual Windows audio sessions in a separate window. It follows the Windows multimedia default output, which may be different from the EQ target.
+
+Play audio in an app to create its session. Adjust the endpoint's master volume or mute and each app's level or mute. Sessions from the same executable are grouped when possible; mixed levels are summarized and moving the slider sets all sessions in that group. Windows volume changes are reflected on refresh.
+
+The mixer does not apply per-app EQ or create virtual audio devices. Apps routed elsewhere, exclusive-mode streams and apps without an audio session may not appear. Browser tabs may share a session.
+
+Nano Audio (Settings or tray menu) is a compact master volume/mute, preset and EQ bypass panel. Its master slider follows the Windows default output while tuning buttons affect the separately selected EQ target. Apply chooses the selected preset; Bypass EQ/Enable EQ toggles current processing, including direct phone tuning when enabled. Pin keeps Nano on top; Open full app restores the main window. Nano remains visible when the main window is hidden and closes its master-only worker when closed. It never enumerates application sessions. Close/reopen Nano after changing appearance.
+
+Closing the Mixer stops its polling. The volume settings remain under Windows control. Phone audio captures the selected endpoint's mix; endpoint hardware volume may not affect captured audio, so use the receiver volume when needed.
+
+## Phone speaker
+Use a modern phone browser as an audio receiver without a separate mobile app.
+
+1. Connect the PC and phone to the same trusted private home network. The PC may use Ethernet; the phone can use Wi-Fi.
+2. Start playback through an active Windows audio endpoint. Keep its audio active even if the physical speaker is broken.
+3. Open Phone speaker. Choose the Windows capture output and the local network adapter on the same LAN as your phone.
+4. Click Start server. If asked, allow Windows Firewall access on private networks only.
+5. Scan the same QR code on up to six devices, or click Copy to copy the full HTTP address, including port and random path, and open it in each browser. The on-screen address may scroll horizontally on smaller windows; Copy always copies the complete address. A seventh active listener is refused.
+6. Tap Start listening on each device. Each has its own receiver volume and playback mode. Keep the browser visible and the screen awake. Start with Smooth (300 ms); Stable (600 ms) or Maximum (1000 ms) can improve continuity when Wi-Fi is uneven. Low latency (120 ms) trades resilience for responsiveness.
+7. Close the PC Phone speaker card with X to hide it while the server is running. Audio, the same QR/URL, tuning, diagnostics and sleep countdown continue in the background of SBAB. Click Phone speaker again (main header or tray) to reopen the same session. The main button and tray indicate when the server is on.
+8. Tap Stop listening to disconnect only that receiver. To stop sharing and invalidate the address, click Stop server on the PC or Stop phone server in the tray menu. Exiting SBAB also stops the server. The phone browser still needs to stay active; hiding the PC card does not enable screen-off playback on the phone.
+
+SLEEP TIMER AND RECOVERY
+
+Choose Off, 1, 15, 30, 60 or 120 minutes. The countdown starts when the server starts; choosing a duration while running restarts the countdown. Off cancels it. When time expires, including while the PC card is hidden, the server and its connection stop and the QR and URL clear. A hidden card is released and the next open starts with a fresh inventory. Already buffered audio may play briefly. The timer does not sleep either device. If the selected Windows capture output disconnects, reconnect that same endpoint during automatic retries or tap Start listening again; the server retains its address until it is stopped. For a new output, stop the server, explicitly select the new output, then start again.
+
+DIRECT TUNING
+
+Leave Apply main audio tuning to phone stream checked (default), keep main EQ connected and Bypass EQ unchecked. The sender applies the main EQ, tone, trim, effects, limiter, balance and mono to the outgoing audio. Changes follow successfully saved EQ settings and may be delayed by buffering. If a config write fails, the phone keeps the last saved tuning. If your Windows loopback already contains the local processing, disable this option to avoid double processing. Raw streaming works without main EQ. The phone EQ approximates the local curve.
+
+Buffers trade latency for stability. Dropped blocks, sender queue depth and slow writes report buffering behavior, not measured Wi-Fi packet loss. The phone also reports underruns and overflow. Phone Speaker uses stereo PCM at the source sample rate (48 kHz recommended); protected/exclusive audio and multichannel capture are not guaranteed. Phone browser background and screen-off playback are not guaranteed.
+
+PRIVACY
+
+The HTTP stream is unencrypted and restricted to the selected private IPv4 address and local subnet. Up to six simultaneous receivers are supported, with one shared capture and independent bounded send queues. The random 128-bit URL path and QR code grant access during that session; do not share them publicly. Do not forward the port or use untrusted Wi-Fi. Audio is processed in memory, not uploaded or recorded.
+
+## Phone devices and reconnect
+MANAGING RECEIVERS
+
+Click Connected devices in the PC Phone speaker header for a separate live list of current receivers, IP, role (controller requires PC permission), time connected, queue, drops and slow writes. Last RTT appears only after a fresh manual Test phone latency result from that receiver and expires after 60 seconds. Queue is the sender-side buffered time; Drops and Slow writes are per-session counters. The Connected column shows elapsed days, hours, minutes and seconds. Two listening sessions may share one IP; each row is a different session. Select an exact row and Disconnect selected. Other receivers keep playing, and the oldest remaining receiver takes controller priority. A removed receiver's current automatic retry is refused; a new deliberate Start listening is allowed. This is session removal, not a permanent IP ban.
+
+AUTOMATIC RECONNECT
+
+The phone retries temporary connection loss up to five times, with increasing waits of 1, 2, 4, 8 and 12 seconds. After 15 seconds of sustained connection, the retry allowance resets. Stop listening cancels any retry. A server stop or restart invalidates the old URL; scan the new QR if needed. Keep the browser open and awake. Reconnected devices receive new tokens, join at the end of the queue and do not reclaim their old controller priority.
+
+REMEMBERED RECEIVER SETTINGS
+
+Receiver volume, playback buffer and sync delay adjustment are remembered in browser site storage when changed. SBAB prefers the local port 47851 when available, so preferences survive a new QR path at the same IP and port. Changing the IP/port/browser or clearing site data may reset them. No audio, control permission, receiver token or listening intent is saved.
+
+NETWORK QUALITY
+
+The receiver's Network Good/Fair/Poor readout combines a short HTTP round-trip probe about every ten seconds, the current PC sender queue, and recent drops/underruns or slow writes. It is approximate, not measured Wi-Fi signal strength or speaker latency. Network quality unavailable means the latest probe could not be read. If sound skips, watch the receiver's own counters, try a larger independent buffer, and check Wi-Fi conditions. To align devices, use the Synchronized mode described in Phone sync and remote.
+
+## Phone sync and remote
+SYNCHRONIZED PLAYBACK (OPTIONAL)
+
+On every receiver you want to align, choose Synchronized · 600 ms instead of Smooth. Start listening. Each device estimates the same PC monotonic clock and schedules shared timestamped audio. Network bursts and audio-clock drift are corrected locally; expired blocks are skipped if a receiver falls far behind. New listeners align to live audio without restarting the other devices.
+
+Leave Sync delay adjustment at 0 ms initially. If a device sounds early, increase its delay; if it sounds late, decrease its delay. The local range is -150 to +150 ms. Changes may briefly rebuffer that device. Use good Wi-Fi and avoid mixing external Bluetooth speakers with built-in outputs if close alignment matters. The shared delay is a scheduling target, not total acoustic latency. Real output processing, network asymmetry and browser limitations prevent guaranteed sample-perfect or acoustic synchronization. The clock RTT readout is not measured speaker-to-speaker skew. Select Smooth or another independent mode if clock alignment is unavailable.
+
+PC REMOTE CONTROL (OPTIONAL)
+
+Start the server and tick Allow phone remote control in the PC QR panel. This permission is off for every new server; it is not saved. The first device to start listening receives controller status. Expand PC remote control on that device. The other five listen only. If the controller disconnects, the oldest remaining listener is promoted; open its remote panel to refresh the role. PC permission must still be enabled. Use Previous, Play/pause and Next for media applications that respond to Windows media keys. Windows master volume and mute control the current default multimedia endpoint, not the separate browser receiver gain. Volume changes are queued to the existing master-only mixer path and read back; if the output changes during a write, refresh and retry.
+
+Choose a built-in or saved custom EQ profile (up to the first 256 custom profiles); Apply preset enables EQ, like the PC. Bypass EQ and Apply effect change the committed main tuning and also the phone stream if direct tuning is checked. A connected EQ target is required; effects require the existing local add-on. PC menus/audio checks temporarily block media, master and EQ edits. The receiver's L/R meters reflect received PCM before receiver volume. Phone limiter shows the peak gain reduction since the last remote state update, not the local APO limiter meter.
+
+Select a sleep duration and tap Set sleep timer to arm/rearm the existing countdown; Off cancels it. Stop PC server asks for confirmation and ends sharing, including when the card is hidden. Untick Allow phone remote control on the PC or choose Disable phone remote control in the tray to revoke permission without stopping playback. An already executing operation may finish; queued requests are invalidated. The PC owns all settings.
+
+REMOTE PRIVACY: the link grants listening access and the first active receiver can control PC audio only with PC permission. Each connection gets a separate random receiver token checked by the server. HTTP is unencrypted, so this cannot prevent interception on an untrusted LAN. Do not share the link, expose the listener or enable this on an untrusted network. Only fixed audio commands are accepted. No arbitrary keys, scripts, shell, file control or additional network service. The remote panel polls infrequently while expanded and visible; closing it stops phone polling and the on-demand master worker is released after 15 seconds of inactivity.
+
+## Phone auto-start
+
+AUTO-START THE PHONE SERVER (OPTIONAL)
+
+1. Open Phone speaker, select an active capture output and an adapter on your trusted Windows Private network.
+2. Check Start saved server with SBAB at the bottom of the QR panel and confirm. The default is off.
+3. On the next SB Audio Buff launch, the server may already be on. Reopen Phone speaker to scan its new QR code. No receiver begins listening automatically.
+
+Future SBAB launches can start the server hidden, provided the identical endpoint, adapter, IP/mask and Private network profile are still present. No remote control permission is restored, and capture starts only when someone joins through that session's new QR. The app periodically rechecks the saved Private network of an automatically started server and stops it on mismatch or failed verification. If the saved devices or network profile are unavailable during launch, auto-start is skipped; select the correct capture output and network manually. Open Phone speaker to manage the running server. To change the saved configuration, uncheck, select new devices, then re-enable; uncheck to disable future auto-start. Start with Windows is separate. Manual server sharing is still only for trusted LANs. No automatic firewall changes or public forwarding.
+
+## Audio diagnostics
+Open Settings → Audio diagnostics. The separate window uses the current appearance and is independent of the main tuning controls. Select an active Windows playback output (normally your current EQ target), or Refresh after connecting a device.
+
+WINDOWS LATENCY: Select Read device and latency. The shared-mode WASAPI client reports the mix format, maximum stream latency, default shared-mode engine period, minimum exclusive-mode period and the temporary diagnostic buffer size. When WASAPI returns zero, the reported maximum displays Not reported by driver; the other readings remain independent. A positive value below 0.1 ms is shown as less than 0.1 ms. These are Windows-reported values, not a measured microphone-to-speaker delay; different applications and drivers may use different buffers.
+
+SIGNAL MONITOR: Select Windows output (the output above) or Phone stream (the active phone connection). Click Start monitor and play audio. The meter shows the largest sample magnitude across channels every 200 ms in dBFS, with a held-peak marker and a full-scale sample count. A float sample at or beyond ±1.0 or a PCM sample at its positive/negative full-scale rail is counted as possible clipping. A warning remains latched until Reset hold or a new measurement. Reset clears both peak hold and the count; Stop monitor preserves the last held reading. Monitoring stops on disconnect or closing diagnostics. To switch sources/Windows meter endpoints, stop monitoring first. No packets is not the same as a measured silent signal.
+
+The phone meter analyzes the stereo PCM actually written by the PC sender, after direct phone-stream tuning and quantization, before browser volume and playback. Windows mode measures the available loopback mix, which can differ by driver/APO routing. These are sample peaks, not true peaks, acoustic sound levels or guaranteed proof of distortion: material may already be distorted below full scale, or an unprocessed full-scale sample may not be clipped. The monitor does not change gain or limiter settings.
+
+SPEAKER TEST: Set a comfortable Windows and receiver volume. Choose Frequency (Hz), 20–20,000 Hz (default 550), then Left, Right or Both. Frequencies must also be below half the output sample rate. The short, faded 0.7-second test tone has a −24 dBFS peak before existing tuning. Do not raise volume to hear very high or low tones that speakers cannot reproduce. Stop cancels the current render; phone audio already buffered may still play. Left/right require stereo; Both also works on mono. Surround output testing is not supported. For stereo isolation center balance and turn mono/effects off. With Phone stream selected and listening active, tones automatically use the phone's actual Windows capture output, so allow for network/playback buffer delay. You must judge whether the intended speaker plays; the test does not listen to your microphone.
+
+PHONE LATENCY: On the first active receiver (for PC diagnostics), start listening, wait for Connected, and tap Test phone latency. After the result has been sent, click Read phone result in Audio diagnostics on the PC within 60 seconds. It displays the measured median and range of five local HTTP round trips and a snapshot of sender/receiver buffering. The approximate queued stream delay adds sender queue, receiver buffer, half the median HTTP RTT and browser-reported base/output estimates when available. Missing browser estimates are marked partial. The RTT includes HTTP/connection overhead, not just network propagation. The estimated delay is not acoustic end-to-end latency; capture, hidden socket buffering, hardware/other downstream delays are not measured. Read again after changing the buffer or reconnecting; displayed results are snapshots, not live measurements.
+
+Export report saves a local text file with the output display names, latest Windows read, signal measurement/hold and any fresh current-phone latency result. Missing readings are identified as unavailable; export does not play audio or start a measurement. It does not contain audio samples or the phone connection address/token. Review device names before sharing.
+
+All tests are on demand. The signal monitor performs lightweight sample scanning only while explicitly enabled and refreshes its display five times per second. No microphone, special driver, additional phone capture or changes to volume, EQ, default output or phone playback settings are required.
+
+## Settings and tray
+Settings > Appearance offers eight palettes: Graphite (default), Gold Amber, Red, Chrome Cyan, Chrome Magenta, Chrome Lime, Slate and Warm Stone. The Chrome palettes combine steel-toned panels with vibrant accents; Slate and Warm Stone are calmer alternatives. The choice is remembered. Reopen the separate Mixer and Phone speaker windows after a theme change. Native Windows slider thumbs retain the system style.
+
+Settings > Windows Sound opens the native Windows audio settings. Settings > Save screenshot saves the main SBAB window as a PNG.
+
+Settings > Global hotkeys is off by default. Enable it to register Ctrl+Alt+Shift+Up and Down for default Windows master volume ±5 percentage points, Ctrl+Alt+Shift+M to toggle default master mute, and Ctrl+Alt+Shift+P to cycle presets in the selected category (requires an attached available EQ target). The shortcuts work while hidden in the tray. If a combination is unavailable, none is registered. Disable in the same menu.
+
+When a selected audio endpoint disappears, SBAB preserves its identity and waits for that device to return; it does not change the Windows default output. Reconnect that endpoint or explicitly select a different one. Device-specific auto recall continues to follow the Windows default output when already enabled. Start a fresh diagnostic measurement after reconnecting. Re-pairing may create a different endpoint identity.
+
+Choose Hide to tray to hide the main window while leaving SBAB running. Double-click the waveform icon in the notification area to bring it back. If Windows hides the icon, look under the arrow beside the clock.
+
+Right-click the tray icon for Bypass EQ, Favorite presets, Mixer and Phone speaker. While the phone server is running, its tray entry shows server on and there is a Stop phone server shortcut. Choose favorites lets you pin or unpin presets. Closing the main window or choosing Exit SB Audio Buff ends the app and stops the phone server. Applied Equalizer APO settings remain active afterward; use Disconnect EQ before exiting if you want to remove SBAB's local processing.
+
+Settings > Start with Windows (tray) is opt-in and registers the current executable in the current Windows account. Place SBAB in a stable extracted folder before enabling. If a newer build is extracted elsewhere, the menu identifies the older path and lets you update or disable it. Windows Startup Apps also controls whether the entry is allowed; SBAB never overrides a Windows disable. Autostart restores the tray icon. The phone server starts only if the separate phone auto-start preference is enabled and the saved network checks pass. The Nano panel is not opened. Disable with the same menu before deleting the app.
+
+Settings > About SB Audio Buff shows the version, creator, GPL-2.0-or-later application license and a short warranty/streaming summary. The embedded Help includes License and notices, Third-party notices, Privacy policy, Warranty and safe use, and GNU GPL v2 text. These are the same legal documents shipped with the app. Public privacy policy and support: https://sb-ssd-temps.proboards.com/thread/12/sb-audio-buff-privacy-policy Phone streaming does not guarantee uninterrupted playback, fixed latency, exact synchronization or sound safety. Use trusted LANs only and start at a modest listening level.
+
+The Help window is read-only, available offline, and does not change your audio settings. Press F1 in the main window or click Help.
+
+## Troubleshooting
+NO AUDIBLE EQ CHANGE
+Confirm Windows is playing through the selected EQ target. Enable that endpoint in Equalizer APO Device Selector, restart if requested, and use Audio setup > Signal check. Check that EQ is connected and Bypass EQ is unchecked. Exclusive, raw or offloaded audio paths may bypass APO processing.
+
+EQ OR ADD-ON BUTTON UNAVAILABLE
+Use Audio setup to inspect the configuration and install status. Ensure the supplied DLLs are in the x64 installation's VSTPlugins folder; click Recheck. If the endpoint is offline, reconnect it and Refresh.
+
+PHONE PAGE WILL NOT LOAD
+Check the phone and PC are on the same private LAN. Avoid guest networking, client isolation, VPN or virtual adapters. Verify the private-network firewall permission, correct IPv4 adapter and full HTTP URL including its port and path. If the browser blocks local HTTP, permit the trusted local connection only. Do not expose the listener publicly.
+
+AUDIO DEVICE IS STILL CLOSING
+If a driver is slow to release its audio client, SBAB refuses to start another worker of the same kind. Wait briefly and retry (close and reopen Mixer or Nano if necessary). If the Windows audio service or driver is unresponsive, restart the app after resolving the driver issue. This prevents accumulating capture threads without trying to forcibly abort native audio calls.
+
+PHONE AUDIO BREAKS UP OR IS SILENT
+Use the correct active Windows capture endpoint and stereo 48 kHz where available. Keep PC playback active and check phone volume. Increase playback buffer to Stable or Maximum; watch the sender and receiver counters. Reopen Phone speaker after a network or output change.
+
+PHONE RECONNECT OR START-UP
+During a brief network interruption, let the automatic retries finish. If the server has stopped or restarted, reopen Phone speaker on the PC and scan its new QR code. If the PC deliberately removed this listening session, use Start listening to join again only when permitted. An automatically started server requires the saved output, adapter, address and Private network profile; check the status, reselect the trusted network, and re-save the preference if necessary. Do not change an untrusted network to Private just to enable auto-start.
+
+PHONE DEVICES ARE OUT OF SYNC
+Choose Synchronized · 600 ms on each intended receiver. Start with 0 ms sync delay adjustment and adjust only if one speaker consistently leads or lags. Use comparable audio outputs and good Wi-Fi. Real speaker latency varies and matching acoustic playback is approximate.
+
+PHONE AUDIO DOES NOT FOLLOW MAIN TUNING
+Check the direct tuning box in Phone speaker, main EQ connection and Bypass EQ. Inspect the phone-stream DSP status and channel peaks. The main limiter graph is for the local APO only.
+
+REMOVING LOCAL EQ
+Click Disconnect EQ before leaving SBAB. If the app is unavailable, use Equalizer APO's editor or an authorized text editor to remove only SBAB's marked configuration block, beginning with # SBAB preview v7 (or v1–v6 on older versions) through # End SBAB preview. Leave other configuration intact.
+
+For source-build instructions and test notes, see START_HERE.md and Tests/TEST_STATUS.md in the corresponding source archive.
